@@ -55,6 +55,123 @@ summary::-webkit-details-marker{display:none}summary::marker{content:""}
     <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px">
       <h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-size: 24px; font-weight: 700; line-height: 1.5; padding-left: 14px; border-left: 4px solid #C93E22">年忌法要（法事）</h2>
       <p style="margin: 0;">一周忌・三回忌・七回忌など、ご家族が集い、み教えにふれるご縁の場です。</p>
+      <div id="nenki-box" style="background: #FFFDF9; border: 1px solid #F0DED3; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+        <h3 style="margin: 0; font-size: 19px">ご法事の日をしらべる</h3>
+        <p style="margin: 0;">ご往生の日を入れると、年忌の日がわかります。表は印刷したり、写真にとって残したりできます。</p>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: #5E5A4F">お名前（入れなくても調べられます。印刷する表にのります）
+          <input id="nenki-n" type="text" maxlength="30" autocomplete="off" style="min-height: 48px; padding: 0 12px; font-size: 17px; font-family: inherit; color: #2B2A26; background: #FFFFFF; border: 1.5px solid #D9C7BB; border-radius: 8px; width: 100%; max-width: 22em; box-sizing: border-box"></label>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px 6px; align-items: center">
+          <select id="nenki-g" aria-label="元号" style="min-height: 48px; padding: 0 4px; font-size: 17px; font-family: inherit; color: inherit; background: #FFFFFF; border: 1.5px solid #D9C7BB; border-radius: 8px"><option value="R">令和</option><option value="H">平成</option><option value="S">昭和</option><option value="W">西暦</option></select>
+          <span style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap"><input id="nenki-y" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="ご往生の年" style="min-height: 48px; padding: 0 4px; font-size: 18px; font-family: inherit; color: #2B2A26; background: #FFFFFF; border: 1.5px solid #D9C7BB; border-radius: 8px; text-align: center; box-sizing: border-box; width: 3.1em">年</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap"><input id="nenki-m" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="ご往生の月" style="min-height: 48px; padding: 0 4px; font-size: 18px; font-family: inherit; color: #2B2A26; background: #FFFFFF; border: 1.5px solid #D9C7BB; border-radius: 8px; text-align: center; box-sizing: border-box; width: 2.5em">月</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap"><input id="nenki-d" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="ご往生の日" style="min-height: 48px; padding: 0 4px; font-size: 18px; font-family: inherit; color: #2B2A26; background: #FFFFFF; border: 1.5px solid #D9C7BB; border-radius: 8px; text-align: center; box-sizing: border-box; width: 2.5em">日</span>
+          <button id="nenki-go" type="button" style="flex: 1 1 100%; max-width: 16em; min-height: 50px; padding: 0 24px; border: 0; border-radius: 999px; background: #C93E22; color: #FFFFFF; font-size: 17px; font-weight: 700; font-family: inherit; cursor: pointer">しらべる</button>
+        </div>
+        <p style="margin: 0; font-size: 15px; color: #5E5A4F">例：令和8年12月1日なら、「令和」をえらんで 8・12・1 と入れます。</p>
+        <div id="nenki-out" aria-live="polite" style="display: flex; flex-direction: column; gap: 14px"></div>
+        <p style="margin: 0; font-size: 15px; color: #5E5A4F">お名前と日付は、この画面の中だけで使います。記録も残りませんので、ご安心ください。</p>
+      </div>
+      <script>(function(){
+var G=document.getElementById("nenki-g"),Y=document.getElementById("nenki-y"),M=document.getElementById("nenki-m"),D=document.getElementById("nenki-d"),B=document.getElementById("nenki-go"),O=document.getElementById("nenki-out");
+if(!G||!Y||!M||!D||!B||!O)return;
+var N=document.getElementById("nenki-n");
+var W=["日","月","火","水","木","金","土"];
+var ERA=[["令和",2019,5,1],["平成",1989,1,8],["昭和",1926,12,25]];
+function era(y,m,d){for(var i=0;i<ERA.length;i++){var e=ERA[i];if(y>e[1]||(y===e[1]&&(m>e[2]||(m===e[2]&&d>=e[3])))){var n=y-e[1]+1;return e[0]+(n===1?"元":n)+"年";}}return "";}
+function fmt(t){var y=t.getFullYear(),m=t.getMonth()+1,d=t.getDate();return era(y,m,d)+m+"月"+d+"日（"+W[t.getDay()]+"）";}
+function sei(t){return t.getFullYear()+"年";}
+function addYears(t,n){var y=t.getFullYear()+n,m=t.getMonth(),d=t.getDate();var last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d,last));}
+var now=new Date();
+var GO={R:["令和",2018],H:["平成",1988],S:["昭和",1925]};
+function num(v){v=String(v||"").replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/^\s+|\s+$/g,"");if(v==="元")return 1;return /^\d+$/.test(v)?parseInt(v,10):NaN;}
+function err(msg){O.appendChild(el("p","margin: 0; color: #8A2A14; font-weight: 700",msg));}
+[Y,M,D].forEach(function(x){x.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();run();}});});
+var NENKI=[["一周忌",1],["三回忌",2],["七回忌",6],["十三回忌",12],["十七回忌",16],["二十五回忌",24],["三十三回忌",32],["五十回忌",49]];
+function el(tag,css,txt){var e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e;}
+function table(title,rows,today,state){
+  var w=el("div","display: flex; flex-direction: column; gap: 6px");
+  w.appendChild(el("h4","margin: 0; font-size: 17px; color: #8A2A14",title));
+  var dl=el("dl","margin: 0; display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 0; border-top: 1px solid #F0DED3");
+  rows.forEach(function(r){
+    var past=r[1]<today,next=!past&&!state.done;if(next)state.done=true;
+    var base="margin: 0; padding: 8px 0; border-bottom: 1px solid #F0DED3;"+(past?" color: #9A948A;":"")+(next?" font-weight: 700; background: #FDEBE2;":"");
+    var nm=r[0].split("|");var dt=el("dt",base+" padding-left: "+(next?"8px":"0"),nm[0]);
+    if(nm[1])dt.appendChild(el("span","display: block; font-size: 14px; font-weight: 400; color: "+(past?"#9A948A":"#5E5A4F"),nm[1]));
+    var dd=el("dd",base+" padding-right: 8px",fmt(r[1]));
+    dd.appendChild(el("span","margin-left: 8px; font-size: 14px; font-weight: 400; color: "+(past?"#9A948A":"#5E5A4F")+"; white-space: nowrap",sei(r[1])));
+    if(next){var b=el("span","display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: #C93E22; color: #FFFFFF; font-size: 14px; font-weight: 700; white-space: nowrap","次のご法事");dd.appendChild(b);}
+    dl.appendChild(dt);dl.appendChild(dd);
+  });
+  w.appendChild(dl);return w;
+}
+function run(){
+  O.textContent="";
+  var g=G.value,yy=num(Y.value),m=num(M.value),d=num(D.value);
+  if(!Y.value||!M.value||!D.value){err("年・月・日を、3つとも入れてください。");return;}
+  if(isNaN(yy)||isNaN(m)||isNaN(d)||yy<1){err("年・月・日は、数字で入れてください。");return;}
+  if(m<1||m>12){err("月は、1から12の数字で入れてください。");return;}
+  if(d<1||d>31){err("日は、1から31の数字で入れてください。");return;}
+  var y=g==="W"?yy:yy+GO[g][1];
+  if(g==="W"&&yy<1927){err("西暦は、4けたで入れてください（例：1995）。昭和2年（1927年）より前は調べられません。");return;}
+  var t=new Date(y,m-1,d);
+  if(t.getMonth()!==m-1){err(m+"月"+d+"日は、こよみにない日です。日を入れ直してください。");return;}
+  if(g!=="W"){var real=era(y,m,d);if(real.indexOf(GO[g][0])!==0){err(GO[g][0]+yy+"年"+m+"月"+d+"日は、ありません。"+(real?"この日は「"+real+"」にあたります。元号をえらび直してください。":"昭和2年より前は調べられません。"));return;}}
+  if(y<1927){err("昭和2年（1927年）より前は調べられません。");return;}
+  var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(t>today){err("今日より先の日は入れられません。元号と年を確かめてください。");return;}
+  var state={done:false};
+  O.appendChild(el("p","margin: 0; font-weight: 700","ご往生の日　"+fmt(t)+"　"+sei(t)));
+  O.appendChild(table("年忌",NENKI.map(function(r){return [r[0],addYears(t,r[1])];}),today,state));
+  if(canPrint()){
+    var pb=el("button","align-self: flex-start; min-height: 48px; padding: 0 24px; border: 1.5px solid #C93E22; border-radius: 999px; background: #FFFFFF; color: #8A2A14; font-size: 17px; font-weight: 700; font-family: inherit; cursor: pointer","この表を印刷する");pb.type="button";
+    pb.addEventListener("click",function(){printSheet(t,(N&&N.value||"").trim());});O.appendChild(pb);
+    O.appendChild(el("p","margin: 0; font-size: 15px; color: #5E5A4F","スマホでは、画面を写真にとって（スクリーンショット）残すこともできます。"));
+  }else{
+    O.appendChild(el("p","margin: 0; padding: 12px 14px; border-radius: 10px; background: #FDEBE2; font-size: 16px","この表は、画面を写真にとって（スクリーンショット）残せます。紙に印刷したいときは、このページをSafariやChromeで開いてください。"));
+  }
+  O.appendChild(el("p","margin: 0; font-size: 15px; color: #5E5A4F","表の日付は、それぞれの年のご命日です。ご法事は、ご命日の前後で、ご家族の集まりやすい日にお勤めします。"));
+}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var PCSS="@media screen{#nenki-print{display:none}}"
+ +"@media print{@page{size:A4;margin:18mm 20mm 14mm}html,body{background:#FFFFFF !important;margin:0 !important;padding:0 !important}body>*:not(#nenki-print){display:none !important}"
+ +"#nenki-print{display:flex;flex-direction:column;min-height:252mm;font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif;color:#2B2A26;font-size:13pt;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
+ +"#nenki-print *{box-sizing:border-box}"
+ +"#nenki-print .head{text-align:center}#nenki-print .orn{display:block;width:9mm;height:0;border-top:1.6pt solid #C93E22;margin:0 auto 5mm}"
+ +"#nenki-print h1{font-family:inherit;font-size:25pt;font-weight:700;letter-spacing:.34em;line-height:1.5;margin:0;padding:0 0 0 .34em;border:0}"
+ +"#nenki-print .sub{font-size:9.5pt;letter-spacing:.3em;color:#8A8377;margin:1.5mm 0 0;padding-left:.3em}"
+ +"#nenki-print .who{margin:9mm 0 0;font-size:13pt;letter-spacing:.08em}#nenki-print .who b{font-size:22pt;font-weight:700;letter-spacing:.12em;margin-right:.35em}"
+ +"#nenki-print .line{display:inline-block;width:74mm;border-bottom:.6pt solid #2B2A26;margin:0 .5em}"
+ +"#nenki-print .day{margin:3mm 0 0;font-size:12pt;letter-spacing:.06em}#nenki-print .day span{font-size:10pt;color:#8A8377;letter-spacing:.2em;margin-right:1.2em}#nenki-print .day b{font-size:15pt;font-weight:700}#nenki-print .day small{font-size:10pt;color:#8A8377;margin-left:.8em}"
+ +"#nenki-print table{width:100%;border-collapse:collapse;margin:9mm 0 0;border-top:1.2pt solid #2B2A26;border-bottom:1.2pt solid #2B2A26}"
+ +"#nenki-print thead th{font-size:9.5pt;font-weight:500;letter-spacing:.22em;white-space:nowrap;color:#8A8377;padding:2.2mm 2mm;border-bottom:.6pt solid #2B2A26;text-align:left}"
+ +"#nenki-print tbody th{width:27%;text-align:left;font-size:15pt;font-weight:700;letter-spacing:.1em;padding:3mm 2mm;white-space:nowrap}"
+ +"#nenki-print tbody td{padding:3mm 2mm;white-space:nowrap}#nenki-print tbody tr+tr th,#nenki-print tbody tr+tr td{border-top:.5pt solid #CFC8BC}"
+ +"#nenki-print td.d{font-size:14pt;font-weight:700;letter-spacing:.04em}#nenki-print td.d small{font-size:9.5pt;font-weight:500;color:#8A8377;margin-left:1em}"
+ +"#nenki-print td.memo{width:33%;border-left:.5pt dotted #B5AEA2}"
+ +"#nenki-print .note{margin:6mm 0 0;font-size:10.5pt;line-height:1.9;text-align:center;color:#4A463F}"
+ +"#nenki-print .foot{margin-top:auto;padding-top:6mm;text-align:center}#nenki-print .foot .y{display:block;font-size:9pt;letter-spacing:.5em;padding-left:.5em;color:#4A463F}"
+ +"#nenki-print .foot .e{display:block;font-size:24pt;font-weight:700;letter-spacing:.3em;padding-left:.3em;line-height:1.35}"
+ +"#nenki-print .foot .c{display:block;margin-top:2mm;font-size:9pt;letter-spacing:.12em;color:#8A8377;font-family:'BIZ UDPGothic','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif}}";
+function canPrint(){
+  if(typeof window.print!=="function")return false;
+  var ua=navigator.userAgent||"";
+  return !/(Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|YJApp|; wv\))/i.test(ua);
+}
+function printSheet(t,name){
+  var rows=NENKI.map(function(r){var d=addYears(t,r[1]);return "<tr><th>"+esc(r[0])+"</th><td class=\"d\">"+esc(fmt(d))+"<small>"+esc(sei(d))+"</small></td><td class=\"memo\"></td></tr>";}).join("");
+  if(!document.getElementById("nenki-print-css")){var st=document.createElement("style");st.id="nenki-print-css";st.textContent=PCSS;document.head.appendChild(st);}
+  var box=document.getElementById("nenki-print");
+  if(!box){box=document.createElement("div");box.id="nenki-print";document.body.appendChild(box);}
+  box.innerHTML="<div class=\"head\"><span class=\"orn\"></span><h1>ご法事の日どり</h1><p class=\"sub\">年忌法要</p>"
+   +(name?"<p class=\"who\"><b>"+esc(name)+"</b>様</p>":"<p class=\"who\"><span class=\"line\">&nbsp;</span>様</p>")
+   +"<p class=\"day\"><span>ご往生の日</span><b>"+esc(fmt(t))+"</b><small>"+esc(sei(t))+"</small></p></div>"
+   +"<table><thead><tr><th>年忌</th><th>その年のご命日</th><th style=\"padding-left:4mm\">お勤めする日（メモ）</th></tr></thead><tbody>"+rows+"</tbody></table>"
+   +"<p class=\"note\">ご法事は、ご命日の前後で、ご家族の集まりやすい日にお勤めします。<br>日にちは、お気軽にお寺へご相談ください。</p>"
+   +"<div class=\"foot\"><span class=\"y\">柳の御坊</span><span class=\"e\">恵光寺</span><span class=\"c\">電話 090-3949-6834　　ecoji.org</span></div>";
+  setTimeout(function(){try{window.print();}catch(e){alert("この画面からは印刷できませんでした。画面を写真にとって残すか、SafariやChromeで開いてお試しください。");}},80);
+}
+B.addEventListener("click",run);
+})();</script>
       <h3 style="margin: 0; font-size: 19px">2027年（令和9年）の年忌早見表</h3>
       <dl style="margin: 0; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px 14px; background: #FFFDF9; border: 1px solid #F0DED3; border-radius: 12px; padding: 18px 20px">
         <dt style="color: #5E5A4F">一周忌</dt><dd style="margin: 0">2026年（令和8年）にご往生の方</dd>
@@ -62,7 +179,6 @@ summary::-webkit-details-marker{display:none}summary::marker{content:""}
         <dt style="color: #5E5A4F">七回忌</dt><dd style="margin: 0">2021年（令和3年）</dd>
         <dt style="color: #5E5A4F">十三回忌</dt><dd style="margin: 0">2015年（平成27年）</dd>
         <dt style="color: #5E5A4F">十七回忌</dt><dd style="margin: 0">2011年（平成23年）</dd>
-        <dt style="color: #5E5A4F">二十三回忌</dt><dd style="margin: 0">2005年（平成17年）</dd>
         <dt style="color: #5E5A4F">二十五回忌</dt><dd style="margin: 0">2003年（平成15年）</dd>
         <dt style="color: #5E5A4F">三十三回忌</dt><dd style="margin: 0">1995年（平成7年）</dd>
         <dt style="color: #5E5A4F">五十回忌</dt><dd style="margin: 0">1978年（昭和53年）</dd>
